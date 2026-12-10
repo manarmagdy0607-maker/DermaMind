@@ -1,5 +1,3 @@
-import os
-import json
 import requests
 import streamlit as st
 
@@ -12,7 +10,7 @@ st.set_page_config(
 
 # --- Session State Initialization ---
 if "lang" not in st.session_state:
-    st.session_state.lang = "en"  # Default English for competition judges, 1-click switch to Arabic
+    st.session_state.lang = "en"
 if "track" not in st.session_state:
     st.session_state.track = "patient"
 if "messages" not in st.session_state:
@@ -20,99 +18,84 @@ if "messages" not in st.session_state:
 if "pending_prompt" not in st.session_state:
     st.session_state.pending_prompt = None
 
-# --- Bilingual UI Copy ---
+# --- Bilingual UI Copy (Ultra-Clean, Friendly, No Clutter Under Brand Name) ---
 UI = {
     "en": {
         "dir": "ltr",
         "align": "left",
-        "brand_sub": "Dermatology · Gut–Skin Axis · Nutrigenomics · Cosmetic Science",
         "new_chat": "New chat",
         "lang_label": "Language",
         "track_label": "Mode",
         "track_patient": "Everyday & Skin Guide",
         "track_research": "Research & Evidence",
-        "api_label": "Optional API Key (Demo Mode if empty)",
-        "api_placeholder": "sk-ant-... or leave blank for Demo Mode",
-        "demo_badge": "Interactive Prototype · Demo Mode active (connect an API key anytime for live model responses)",
-        "welcome_title": "How can I help with skin, nutrition, or research today?",
-        "welcome_sub": "Ask a question, share an image or voice note, or start with one of the prompts below.",
+        "api_label": "Optional API Key",
+        "api_placeholder": "Demo Mode active if blank",
+        "welcome_title": "How can I help today?",
+        "welcome_sub": "Ask about your skin, stress or sleep, nutrition, or research—or attach a photo or voice note.",
         "chat_placeholder": "Message DermaMind...",
         "attach_popover": "Add photo or voice note",
-        "img_label": "Upload photo (e.g., product label or routine context)",
-        "audio_label": "Upload or record voice note",
-        "audio_record_label": "Record voice note",
+        "img_label": "Upload a photo",
+        "audio_record_label": "Record a voice note",
         "audio_upload_label": "Or upload an audio file",
         "img_attached_tag": "Photo attached",
         "audio_attached_tag": "Voice note attached",
-        "safety_title": "Safety & Care Boundary",
+        "safety_title": "Care & Safety Note",
         "safety_body": (
-            "I cannot provide a medical diagnosis, prescribe or change medication doses, "
-            "or evaluate urgent/severe symptoms on my own. If you or someone nearby is experiencing "
-            "sudden severe swelling, trouble breathing, spreading signs of infection, or rapid/severe "
-            "worsening, please seek prompt in-person medical care or emergency services. "
-            "For ongoing treatment plans or medication changes, please check directly with a qualified clinician."
+            "I can't diagnose conditions, prescribe or change medication doses, or judge urgent symptoms on my own. "
+            "If you notice sudden severe swelling, trouble breathing, spreading signs of infection, or rapid worsening, "
+            "please get prompt medical or emergency care. For treatment or dose decisions, please check with a doctor."
         ),
         "starter_patient": [
-            "Help me build a gentle daily skincare routine and check how gut health affects my skin.",
-            "Check these cosmetic ingredients (INCI): Niacinamide, Panthenol, Salicylic Acid, Fragrance.",
-            "Prepare a clear summary of my skin & nutrition questions before a clinic visit.",
+            "My skin flares up when I'm stressed or not sleeping well—can we talk through that?",
+            "Check these ingredients for me: Niacinamide, Panthenol, Salicylic Acid, Fragrance.",
+            "Help me put together a simple, calm routine and nutrition habits for my skin.",
         ],
         "starter_research": [
-            "Search Europe PMC for recent open-access studies on the gut-skin microbiome axis and atopic dermatitis.",
-            "Explore nutrigenomics and skin markers like FLG, VDR, SOD2, and MMP1 in current literature.",
-            "Summarize evidence nuances around vitamin D, omega-3s, and barrier repair in skin research.",
+            "Find open-access studies on stress, psychodermatology, and skin barrier function.",
+            "Look up skin nutrigenomics and markers like FLG, VDR, SOD2, and MMP1.",
+            "Check recent literature on vitamin D, omega-3s, and skin inflammation.",
         ],
-        "pmc_found": "Live Europe PMC literature matches",
-        "pmc_none": "No direct Europe PMC articles matched that exact query; try broader scientific terms.",
     },
     "ar": {
         "dir": "rtl",
         "align": "right",
-        "brand_sub": "الجلدية · محور الأمعاء والجلد · التغذية الجينية · علوم التجميل",
         "new_chat": "محادثة جديدة",
         "lang_label": "اللغة",
         "track_label": "الوضع",
         "track_patient": "المتابعة اليومية والبشرة",
         "track_research": "البحث والأدلة العلمية",
-        "api_label": "مفتاح API اختياري (يعمل بالوضع التجريبي تلقائياً)",
-        "api_placeholder": "اتركه فارغاً لتجربة الوضع التجريبي أو أدخل المفتاح",
-        "demo_badge": "نموذج أولي تفاعلي · الوضع التجريبي مفعّل (يمكن ربط مفتاح API في أي وقت)",
-        "welcome_title": "كيف يمكنني مساعدتك اليوم في البشرة أو التغذية أو البحث؟",
-        "welcome_sub": "اكتب سؤالك، أو أرفق صورة أو تسجيلاً صوتياً، أو ابدأ بأحد الاقتراحات التالية.",
-        "chat_placeholder": "اكتب رسالتك إلى DermaMind...",
+        "api_label": "مفتاح API اختياري",
+        "api_placeholder": "يعمل بالوضع التجريبي إذا تركته فارغاً",
+        "welcome_title": "أقدر أساعدكِ في إيه النهارده؟",
+        "welcome_sub": "احكي عن بشرتك، أو الضغط والنوم، أو التغذية والأبحاث—أو ابعتي صورة أو تسجيل صوتي.",
+        "chat_placeholder": "اكتبي رسالتكِ هنا...",
         "attach_popover": "إضافة صورة أو تسجيل صوتي",
-        "img_label": "ارفع صورة (مثل عبوة منتج أو سياق روتين)",
-        "audio_label": "سجّل أو ارفع تسجيلاً صوتياً",
-        "audio_record_label": "تسجيل صوتي",
-        "audio_upload_label": "أو ارفع ملفاً صوتياً",
+        "img_label": "ارفع صورة",
+        "audio_record_label": "سجّل مقطع صوتي",
+        "audio_upload_label": "أو ارفع ملف صوتي",
         "img_attached_tag": "صورة مرفقة",
         "audio_attached_tag": "تسجيل صوتي مرفق",
-        "safety_title": "حدود الأمان والرعاية",
+        "safety_title": "تنبيه مهم",
         "safety_body": (
-            "لا يمكنني تقديم تشخيص طبي أو وصف أدوية أو تعديل جرعات علاجية، كما لا يمكنني تقييم "
-            "الأعراض الحادة أو الطارئة بمفردي. إذا كان هناك تورم شديد مفاجئ، أو صعوبة في التنفس، "
-            "أو علامات عدوى متزايدة، أو تدهور سريع، يُرجى التوجه فوراً للرعاية الطبية أو الطوارئ. "
-            "أما قرارات العلاج أو تغيير الجرعات فمرجعها المباشر الطبيب المختص."
+            "مش بقدر أشخّص حالات طبية أو أكتب أدوية أو أعدّل جرعات، ومش بديل عن تقييم الأعراض الطارئة. "
+            "لو فيه تورم مفاجئ شديد، أو صعوبة في التنفس، أو علامات عدوى بتزيد بسرعة، الأفضل التوجه فوراً "
+            "للرعاية الطبية أو الطوارئ. وأي قرار يخص العلاج أو الجرعات يرجع للطبيب المختص."
         ),
         "starter_patient": [
-            "ساعدني في ترتيب روتين عناية لطيف بالبشرة وفهم ارتباط صحة الأمعاء بالجلد.",
-            "افحص مكونات المنتج التجميلي (INCI): Niacinamide, Panthenol, Salicylic Acid, Fragrance.",
-            "رتّب لي ملخصاً واضحاً لأسئلتي وملاحظاتي قبل زيارة العيادة.",
+            "بشرتي بتتأثر جداً لما بكون مضغوطة أو نومي قليل—نقدر نتكلم في ده؟",
+            "شوفلي المكونات دي مناسبة ولا لأ: Niacinamide, Panthenol, Salicylic Acid, Fragrance.",
+            "ساعدني أرتب روتين بسيط ومريح لبشرتي مع شوية عادات أكل ونوم.",
         ],
         "starter_research": [
-            "ابحث في Europe PMC عن أحدث الأبحاث المفتوحة حول محور ميكروبيوم الأمعاء والجلد والتهاب الجلد التأتبي.",
-            "استعرض الأدلة العلمية حول الجينات المرتبطة بالبشرة مثل FLG وVDR وSOD2 وMMP1.",
-            "لخّص الفروق البحثية حول فيتامين D وأوميغا-3 وحاجز البشرة.",
+            "ابحث عن دراسات مفتوحة حول ارتباط الضغط النفسي بالبشرة وحاجز الجلد.",
+            "استعرض أبحاث التغذية الجينية وجينات البشرة مثل FLG وVDR وSOD2 وMMP1.",
+            "شوف أحدث الأبحاث حول فيتامين D وأوميغا-3 وتهدئة التهابات الجلد.",
         ],
-        "pmc_found": "نتائج بحث حية من Europe PMC",
-        "pmc_none": "لم تظهر مقالات مطابقة مباشرة في Europe PMC؛ جرّب كلمات علمية أوسع.",
     },
 }
 
-# --- Custom Styling (Calm Chat-First Gemini/ChatGPT Look + RTL/LTR) ---
 lang_code = st.session_state.lang
 t = UI[lang_code]
-is_rtl = lang_code == "ar"
 
 st.markdown(
     f"""
@@ -128,49 +111,48 @@ st.markdown(
         [data-testid="stChatMessage"] {{
             direction: {t["dir"]};
             text-align: {t["align"]};
+            border-radius: 16px;
+            padding: 0.75rem 1rem;
         }}
         .block-container {{
-            max-width: 780px;
-            padding-top: 2rem;
+            max-width: 740px;
+            padding-top: 2.5rem;
             padding-bottom: 6.5rem;
         }}
         .dm-brand-title {{
-            font-size: 1.55rem;
+            font-size: 1.5rem;
             font-weight: 700;
             letter-spacing: -0.02em;
-            margin-bottom: 0.15rem;
-        }}
-        .dm-brand-sub {{
-            font-size: 0.85rem;
-            opacity: 0.72;
-            margin-bottom: 1.1rem;
+            margin-bottom: 1rem;
         }}
         .dm-welcome-box {{
-            padding: 1.4rem 0 1rem 0;
+            padding: 1.75rem 0 1.25rem 0;
         }}
         .dm-welcome-title {{
-            font-size: 1.45rem;
+            font-size: 1.55rem;
             font-weight: 600;
             line-height: 1.35;
-            margin-bottom: 0.35rem;
+            margin-bottom: 0.45rem;
         }}
         .dm-welcome-sub {{
-            font-size: 0.95rem;
-            opacity: 0.78;
-            line-height: 1.5;
-        }}
-        .dm-demo-pill {{
-            display: inline-block;
-            font-size: 0.78rem;
+            font-size: 0.98rem;
             opacity: 0.75;
-            padding: 0.25rem 0.65rem;
-            border-radius: 999px;
-            border: 1px solid rgba(128, 128, 128, 0.25);
-            margin-bottom: 0.8rem;
+            line-height: 1.6;
+        }}
+        .stButton > button {{
+            border-radius: 14px;
+            padding: 0.65rem 1rem;
+            border: 1px solid rgba(128, 128, 128, 0.22);
+            text-align: {t["align"]};
+            font-weight: 400;
+            transition: all 0.15s ease;
+        }}
+        .stButton > button:hover {{
+            border-color: rgba(128, 128, 128, 0.45);
         }}
         .dm-media-note {{
             font-size: 0.8rem;
-            opacity: 0.8;
+            opacity: 0.75;
             margin-top: 0.25rem;
         }}
     </style>
@@ -180,22 +162,18 @@ st.markdown(
 
 
 def exceeds_safety_boundary(text: str) -> bool:
-    """Detect only when the user asks for diagnosis, medication/dose changes, or acute red flags."""
     if not text:
         return False
     low = text.lower()
     triggers = [
-        # Diagnosis / prescription / dosage requests
         "diagnose", "diagnosis", "what disease do i have", "do i have",
         "prescribe", "prescription", "dose", "dosage", "mg", "increase dose", "decrease dose",
         "stop taking", "start taking", "antibiotic", "steroid", "isotretinoin", "accutane",
-        # Red-flag / urgent symptoms
         "shortness of breath", "difficulty breathing", "trouble breathing", "anaphylaxis",
         "swelling of lips", "swelling of tongue", "throat swelling", "blistering",
         "severe pain", "high fever", "pus", "spreading redness", "bleeding heavily",
-        # Arabic equivalents
-        "تشخيص", "شخص حالتي", "ما هو مرضي", "هل لدي", "هل عندي",
-        "وصفة", "اكتب لي دواء", "جرعة", "الجرعة", "أوقف الدواء", "أبدأ دواء",
+        "تشخيص", "شخص حالتي", "ما هو مرضي", "هل لدي", "هل عندي", "عندي مرض",
+        "وصفة", "اكتب لي دواء", "اكتبلي دواء", "جرعة", "الجرعة", "أوقف الدواء", "أبدأ دواء",
         "مضاد حيوي", "كورتيزون", "أيزوتريتينوين", "رواكوتان",
         "ضيق تنفس", "صعوبة في التنفس", "تورم الشفاه", "تورم اللسان", "تورم الحلق",
         "تقرحات شديدة", "ألم شديد", "حمى شديدة", "صديد", "احمرار منتشر", "نزيف",
@@ -204,17 +182,22 @@ def exceeds_safety_boundary(text: str) -> bool:
 
 
 def search_europe_pmc(query: str, limit: int = 3) -> list[dict]:
-    """Query Europe PMC REST API for real open-access citations."""
     clean_q = query.strip()
     if not clean_q:
         return []
     ar_to_en = {
-        "ميكروبيوم": "microbiome",
-        "الأمعاء": "gut",
+        "نفسي": "psychological stress",
+        "نفسية": "psychological",
+        "ضغط": "stress",
+        "توتر": "stress",
+        "نوم": "sleep",
+        "مزاج": "mood",
         "الجلد": "skin",
+        "بشرة": "skin",
         "التهاب الجلد التأتبي": "atopic dermatitis",
         "إكزيما": "eczema",
-        "الجينات": "genetics",
+        "الجينات": "nutrigenomics genetics",
+        "جينات": "nutrigenomics genetics",
         "تغذية": "nutrition",
         "فيتامين": "vitamin",
         "أوميغا": "omega-3",
@@ -253,113 +236,97 @@ def search_europe_pmc(query: str, limit: int = 3) -> list[dict]:
 
 
 def build_demo_reply(prompt: str, track: str, lang: str, has_image: bool, has_audio: bool) -> str:
-    """Generate a helpful, calm response in Demo Mode without upfront disclaimers."""
     media_notes = []
     if has_image:
-        media_notes.append("your attached photo" if lang == "en" else "الصورة المرفقة")
+        media_notes.append("your photo" if lang == "en" else "الصورة")
     if has_audio:
-        media_notes.append("your voice note" if lang == "en" else "التسجيل الصوتي المرفق")
+        media_notes.append("your voice note" if lang == "en" else "التسجيل الصوتي")
     media_prefix = ""
     if media_notes:
         joined = " and ".join(media_notes) if lang == "en" else " و".join(media_notes)
         media_prefix = (
-            f"I received {joined} alongside your message. "
+            f"Got {joined} with your message. "
             if lang == "en"
-            else f"تم استلام {joined} مع رسالتك. "
+            else f"وصلني {joined} مع رسالتك. "
         )
 
     low = prompt.lower()
     pmc_items = []
-    if track == "research" or any(w in low for w in ["pmc", "study", "studies", "research", "gene", "flg", "vdr", "mmp1", "sod2", "microbiome", "بحث", "أبحاث", "جين", "دراسة", "ميكروبيوم"]):
-        pmc_items = search_europe_pmc(prompt if prompt.strip() else "gut skin axis microbiome dermatology", limit=3)
+    if track == "research" or any(w in low for w in ["pmc", "study", "studies", "research", "gene", "flg", "vdr", "mmp1", "sod2", "stress", "psych", "بحث", "أبحاث", "جين", "دراسة", "نفسي", "توتر", "ضغط"]):
+        pmc_items = search_europe_pmc(prompt if prompt.strip() else "psychodermatology stress skin barrier", limit=3)
 
     if lang == "ar":
-        if "inci" in low or "مكونات" in low or "niacinamide" in low or "نياسيناميد" in low:
-            body = (
-                f"{media_prefix}في قراءة سريعة لمكونات **INCI** الشائعة:\n"
-                "- **Niacinamide & Panthenol:** يدعمان تهدئة البشرة وتقوية حاجزها المائي والدهني.\n"
-                "- **Salicylic Acid:** مقشّر بيتا هيدروكسي (BHA) يذيب الدهون داخل المسام، لكن الإفراط فيه أو دمجه مع مقشّرات قوية قد يسبب جفافاً أو تحسساً.\n"
-                "- **Fragrance (العطر):** قد يثير الحساسية لدى البشرة الحساسة أو المتهيجة.\n\n"
-                "إذا أحببت، شارك نوع بشرتك أو ما إذا كان المنتج يُشطف أم يبقى على البشرة لنرتب طريقة تجربته بأمان."
+        if any(k in low for k in ["inci", "مكونات", "niacinamide", "نياسيناميد", "مناسب"]):
+            return (
+                f"{media_prefix}بشكل بسيط على المكونات دي:\n"
+                "- **Niacinamide & Panthenol:** بيساعدوا يهدوا البشرة ويقووا حاجزها.\n"
+                "- **Salicylic Acid:** كويس للمسام والدهون، بس كتره أو دمجه مع مقشرات تانية ممكن ينشّف أو يهيّج البشرة.\n"
+                "- **Fragrance:** ممكن يسبب تحسس لو بشرتك حساسة أو مرهقة حالياً.\n\n"
+                "تحبي نكمل ونشوف نوع بشرتك إيه، أو نجرب نربط ده بعادات النوم والأكل اليومية؟"
             )
-        elif "ملخص" in low or "زيارة" in low or "summary" in low or "visit" in low:
-            body = (
-                f"{media_prefix}إليك صياغة مرتبة لملخص ما قبل الزيارة:\n"
-                "1. **الملاحظة الأساسية:** متى بدأت وكيف تتغير خلال اليوم أو الأسبوع؟\n"
-                "2. **السياق اليومي والغذائي:** الروتين الحالي، النوم، التوتر، وأي أطعمة أو مكملات مرتبطة بالملاحظة.\n"
-                "3. **الأسئلة للطبيب أو المختص:** ما الذي تود توضيحه أو التحقق منه في الموعد؟\n\n"
-                "اكتب تفاصيلك أو ملاحظاتك هنا وسأرتبها لك في نقاط جاهزة للطباعة أو النسخ."
+        if any(k in low for k in ["ضغط", "توتر", "نوم", "نفسي", "مزاج", "مضغوطة"]):
+            return (
+                f"{media_prefix}الضغط النفسي وقلة النوم بيأثروا مباشرة على هدوء البشرة وسرعة تحسسها أو ظهور الحبوب.\n\n"
+                "ممكن نبدأ بحاجة بسيطة: تحبي نحكي إيه أكتر حاجة شاغلة بالك الفترة دي، ولا نقترح خطوة صغيرة للنوم والروتين اليومي؟"
             )
-        elif pmc_items:
-            lines = [f"{media_prefix}إليك أبرز النتائج الحية المسترجعة من **Europe PMC**:\n"]
+        if pmc_items:
+            lines = [f"{media_prefix}لقيت لكِ الأبحاث المفتوحة دي من **Europe PMC**:\n"]
             for idx, item in enumerate(pmc_items, 1):
                 yr = f" ({item['year']})" if item["year"] else ""
-                lines.append(f"{idx}. **{item['title']}**{yr} — {item['author']} · [رابط المقال]({item['url']})")
-            lines.append("\nإذا أردت تضييق البحث على جين معين (مثل `FLG` أو `VDR`) أو محور غذائي محدد، اكتب الكلمات المفتاحية وسأبحث لك مجدداً.")
-            body = "\n".join(lines)
-        else:
-            if track == "research":
-                body = (
-                    f"{media_prefix}في مسار **البحث والأدلة العلمية**، يمكننا ربط صحة الجلد بمحور الأمعاء والميكروبيوم، والتغذية الجينية (`Nutrigenomics`)، ومؤشرات مثل `FLG` و`VDR` و`SOD2` و`MMP1`، والتمييز بين الأدلة التأسيسية والسريرية.\n\n"
-                    "ما الفرضية أو المحور العلمي الذي تود أن نبحث عنه في **Europe PMC** الآن؟"
-                )
-            else:
-                body = (
-                    f"{media_prefix}صحة البشرة تتأثر بعوامل مترابطة تشمل قوة الحاجز الواقي، وتوازن الروتين اليومي، وصحة الجهاز الهضمي والتغذية.\n\n"
-                    "أخبرني بما يهمك الآن—سواء ترتيب روتين بسيط، أو فهم ارتباط الأمعاء بالبشرة، أو قراءة مكونات منتج—وسنسير فيه خطوة بخطوة."
-                )
-        return body
+                lines.append(f"{idx}. **{item['title']}**{yr} — {item['author']} · [رابط الدراسة]({item['url']})")
+            lines.append("\nلو حابة نركّز أكتر على جانب نفسي معين أو جين محدد زي `FLG` أو `VDR` أو `SOD2`، قولي لي ونبحث تاني.")
+            return "\n".join(lines)
+        if track == "research":
+            return (
+                f"{media_prefix}نقدر نبحث في **Europe PMC** عن ارتباط الحالة النفسية والضغط بالبشرة، أو التغذية الجينية وجينات زي `FLG` و`VDR` و`SOD2` و`MMP1`.\n\n"
+                "تحبي نبدأ بأي نقطة دلوقتي؟"
+            )
+        return (
+            f"{media_prefix}تمام، إحنا ماشيين خطوة بخطوة وبهدوء.\n\n"
+            "تحبي نتكلم شوية عن تأثير التوتر والنوم على بشرتك، ولا نشوف مكونات منتجات أو عادات أكل وتغذية مناسبة ليكِ؟"
+        )
 
-    # English responses
-    if "inci" in low or "ingredient" in low or "niacinamide" in low:
-        body = (
-            f"{media_prefix}Here is a quick look at those **INCI** ingredients:\n"
-            "- **Niacinamide & Panthenol:** Support skin comfort, hydration, and barrier resilience.\n"
-            "- **Salicylic Acid:** An oil-soluble BHA helpful for pore congestion, though frequent use or layering strong actives can cause dryness or irritation.\n"
-            "- **Fragrance:** A common potential sensitizer if your skin is reactive or compromised.\n\n"
-            "If you share your skin type or whether it is a wash-off or leave-on product, we can tailor how to approach it."
+    if any(k in low for k in ["inci", "ingredient", "niacinamide"]):
+        return (
+            f"{media_prefix}Here is a simple take on those ingredients:\n"
+            "- **Niacinamide & Panthenol:** Helpful for soothing and supporting the skin barrier.\n"
+            "- **Salicylic Acid:** Useful for clogged pores, though overusing it or stacking strong exfoliants can dry or irritate skin.\n"
+            "- **Fragrance:** More likely to bother skin if it is already sensitive or stressed.\n\n"
+            "Want to check your skin type next, or see how stress, sleep, and food habits fit in?"
         )
-    elif "summary" in low or "visit" in low:
-        body = (
-            f"{media_prefix}Here is a clean pre-visit note structure:\n"
-            "1. **Main Observation:** When it started and how it fluctuates over time.\n"
-            "2. **Daily & Nutrition Context:** Current routine, sleep, stress, diet, or supplements.\n"
-            "3. **Questions for Your Clinician:** What you want clarified at your appointment.\n\n"
-            "Paste your notes or answers here and I can organize them into a concise summary."
+    if any(k in low for k in ["stress", "sleep", "mood", "anxious", "overwhelmed"]):
+        return (
+            f"{media_prefix}Stress and poor sleep often show up on the skin through extra sensitivity, dryness, or breakouts.\n\n"
+            "Would you like to talk through what's been weighing on you lately, or try a small step for sleep and daily routine?"
         )
-    elif pmc_items:
-        lines = [f"{media_prefix}Here are live open-access matches from **Europe PMC**:\n"]
+    if pmc_items:
+        lines = [f"{media_prefix}Here are open-access matches from **Europe PMC**:\n"]
         for idx, item in enumerate(pmc_items, 1):
             yr = f" ({item['year']})" if item["year"] else ""
-            lines.append(f"{idx}. **{item['title']}**{yr} — {item['author']} · [View on Europe PMC]({item['url']})")
-        lines.append("\nWant to narrow down by a specific marker (such as `FLG`, `VDR`, `SOD2`, or `MMP1`) or topic? Just share the terms.")
-        body = "\n".join(lines)
-    else:
-        if track == "research":
-            body = (
-                f"{media_prefix}In **Research & Evidence** mode, we can explore the gut–skin axis, nutrigenomics, skin markers (`FLG`, `VDR`, `SOD2`, `MMP1`), and live open-access literature via **Europe PMC**.\n\n"
-                "What research question or marker would you like to examine first?"
-            )
-        else:
-            body = (
-                f"{media_prefix}Skin comfort and clarity often reflect a balance of gentle daily care, barrier support, nutrition, and the gut–skin connection.\n\n"
-                "Tell me what you'd like to focus on—building a simple routine, checking ingredients, or exploring gut–skin nutrition—and we can take it step by step."
-            )
-    return body
+            lines.append(f"{idx}. **{item['title']}**{yr} — {item['author']} · [Read on Europe PMC]({item['url']})")
+        lines.append("\nWant to narrow down by stress/mood mechanisms, nutrition, or markers like `FLG`, `VDR`, `SOD2`, or `MMP1`?")
+        return "\n".join(lines)
+    if track == "research":
+        return (
+            f"{media_prefix}We can look up **Europe PMC** studies on stress and the skin, nutrition and nutrigenomics, or markers like `FLG`, `VDR`, `SOD2`, and `MMP1`.\n\n"
+            "Which angle would you like to explore first?"
+        )
+    return (
+        f"{media_prefix}Let's take it one step at a time.\n\n"
+        "Would you like to look at how stress and sleep affect your skin, check product ingredients, or explore everyday nutrition?"
+    )
 
 
 def generate_assistant_reply(prompt: str, track: str, lang: str, api_key: str, has_image: bool, has_audio: bool) -> str:
-    """Use Anthropic API if key is provided, otherwise fall back cleanly to Demo Mode."""
     key = (api_key or "").strip()
     if not key:
         return build_demo_reply(prompt, track, lang, has_image, has_audio)
-
     try:
         import anthropic
 
         client = anthropic.Anthropic(api_key=key)
         pmc_context = ""
-        if track == "research" or any(k in prompt.lower() for k in ["pmc", "study", "research", "gene", "flg", "vdr", "microbiome", "بحث", "دراسة", "جين"]):
+        if track == "research" or any(k in prompt.lower() for k in ["pmc", "study", "research", "gene", "flg", "vdr", "stress", "بحث", "دراسة", "جين", "نفسي", "توتر"]):
             hits = search_europe_pmc(prompt, limit=3)
             if hits:
                 pmc_context = "\nLive Europe PMC articles found:\n" + "\n".join(
@@ -367,11 +334,15 @@ def generate_assistant_reply(prompt: str, track: str, lang: str, api_key: str, h
                 )
 
         system_prompt = (
-            "You are DermaMind, a calm, friendly AI assistant focused on dermatology education, "
-            "the gut-skin axis, nutrigenomics, and cosmetic science. "
-            "Do NOT start normal responses with disclaimers. Only address safety boundaries if the user "
-            "asks for diagnosis, prescribing, changing medication doses, or reports severe/urgent symptoms. "
-            f"Respond in {'Arabic' if lang == 'ar' else 'English'}. "
+            "You are DermaMind, a warm, simple, conversational companion. "
+            "Internally, you understand skin care, psychodermatology (stress, mood, sleep, emotional well-being and skin), "
+            "nutrigenomics and nutrition, cosmetic ingredients, and scientific evidence via Europe PMC. "
+            "Never dump technical labels or lists of capabilities on the user upfront. Speak simply and naturally, "
+            "and gradually suggest relevant next topics or questions based on what the user says so they discover "
+            "what you can help with naturally through conversation. "
+            "Only show safety/care boundaries if the user asks for diagnosis, prescribing, changing medication doses, "
+            "or describes severe/urgent symptoms. "
+            f"Respond in {'natural Egyptian/friendly Arabic' if lang == 'ar' else 'clear, friendly English'}. "
             f"Active mode: {track}.{pmc_context}"
         )
 
@@ -393,10 +364,8 @@ def generate_assistant_reply(prompt: str, track: str, lang: str, api_key: str, h
         return build_demo_reply(prompt, track, lang, has_image, has_audio)
 
 
-# --- Sidebar (Minimal & Friendly) ---
 with st.sidebar:
     st.markdown('<div class="dm-brand-title">🧬 DermaMind</div>', unsafe_allow_html=True)
-    st.markdown(f'<div class="dm-brand-sub">{t["brand_sub"]}</div>', unsafe_allow_html=True)
 
     if st.button(f"＋ {t['new_chat']}", use_container_width=True):
         st.session_state.messages = []
@@ -430,10 +399,6 @@ with st.sidebar:
     st.session_state.api_key = api_key_input
 
 
-# --- Main Chat Canvas ---
-if not (st.session_state.get("api_key") or "").strip():
-    st.markdown(f'<div class="dm-demo-pill">{t["demo_badge"]}</div>', unsafe_allow_html=True)
-
 if not st.session_state.messages:
     st.markdown(
         f"""
@@ -450,7 +415,6 @@ if not st.session_state.messages:
             st.session_state.pending_prompt = s_text
             st.rerun()
 
-# Render conversation history
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         if msg.get("image_bytes"):
@@ -477,15 +441,16 @@ def process_turn(user_text: str, img_bytes=None, img_name=None, aud_bytes=None, 
 
     triggered = exceeds_safety_boundary(clean_text)
 
-    user_msg = {
-        "role": "user",
-        "content": clean_text,
-        "image_bytes": img_bytes,
-        "image_name": img_name,
-        "audio_bytes": aud_bytes,
-        "audio_mime": aud_mime,
-    }
-    st.session_state.messages.append(user_msg)
+    st.session_state.messages.append(
+        {
+            "role": "user",
+            "content": clean_text,
+            "image_bytes": img_bytes,
+            "image_name": img_name,
+            "audio_bytes": aud_bytes,
+            "audio_mime": aud_mime,
+        }
+    )
 
     reply_text = generate_assistant_reply(
         prompt=clean_text,
@@ -505,14 +470,12 @@ def process_turn(user_text: str, img_bytes=None, img_name=None, aud_bytes=None, 
     )
 
 
-# Handle starter button click
 if st.session_state.pending_prompt:
     queued = st.session_state.pending_prompt
     st.session_state.pending_prompt = None
     process_turn(queued)
     st.rerun()
 
-# Attachment popover (Image + Voice Note) kept clean right above the chat bar
 with st.popover(f"📎 {t['attach_popover']}"):
     uploaded_img = st.file_uploader(t["img_label"], type=["png", "jpg", "jpeg", "webp"], key="img_uploader")
     recorded_audio = None
