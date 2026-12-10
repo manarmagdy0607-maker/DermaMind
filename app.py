@@ -1,4 +1,4 @@
-app_code = r'''from datetime import datetime
+from datetime import datetime
 import requests
 import streamlit as st
 
@@ -135,22 +135,29 @@ t = UI[lang_code]
 if not has_started_chat:
     if is_daytime:
         bg_style = """
-            background: radial-gradient(circle at 82% 14%, rgba(255, 223, 128, 0.42) 0%, rgba(255, 244, 214, 0.55) 24%, #fbfaf6 68%);
-            color: #1f2421;
+            background: radial-gradient(circle at 82% 14%, rgba(255, 215, 102, 0.52) 0%, rgba(255, 241, 200, 0.65) 28%, #faf7ef 72%);
+            color: #161a18;
         """
         celestial_badge = '<div class="dm-sky-orb dm-sun" title="Daytime">☀️</div>'
+        hero_text_color = "#161a18"
     else:
         bg_style = """
-            background: radial-gradient(circle at 82% 14%, rgba(165, 190, 255, 0.22) 0%, rgba(30, 39, 64, 0.85) 32%, #141926 75%);
+            background: radial-gradient(circle at 82% 14%, rgba(165, 190, 255, 0.22) 0%, rgba(30, 39, 64, 0.88) 32%, #141926 75%);
             color: #eef2f7;
         """
         celestial_badge = '<div class="dm-sky-orb dm-moon" title="Nighttime">🌙</div>'
+        hero_text_color = "#f3f6fb"
 else:
     bg_style = """
         background: #f4f6f4;
-        color: #1e2421;
+        color: #161a18;
     """
     celestial_badge = ""
+    hero_text_color = "#161a18"
+
+# Positioning for bottom WhatsApp-style action icons docked right next to chat_input
+dock_side = "left: 1.1rem;" if lang_code == "ar" else "right: 1.1rem;"
+chat_pad_side = "padding-left: 9.2rem !important;" if lang_code == "ar" else "padding-right: 9.2rem !important;"
 
 st.markdown(
     f"""
@@ -170,11 +177,12 @@ st.markdown(
             text-align: {t["align"]};
             border-radius: 18px;
             padding: 0.75rem 1rem;
+            color: #161a18 !important;
         }}
         .block-container {{
             max-width: 720px;
             padding-top: 2.2rem;
-            padding-bottom: 6rem;
+            padding-bottom: 6.5rem;
         }}
         .dm-brand-title {{
             font-size: 1.45rem;
@@ -183,14 +191,14 @@ st.markdown(
             margin-bottom: 1rem;
         }}
         .dm-sky-orb {{
-            font-size: 2.6rem;
+            font-size: 2.75rem;
             line-height: 1;
             margin-bottom: 0.6rem;
             display: inline-block;
-            filter: drop-shadow(0 4px 14px rgba(255, 200, 80, 0.35));
+            filter: drop-shadow(0 4px 14px rgba(255, 200, 80, 0.45));
         }}
         .dm-moon {{
-            filter: drop-shadow(0 4px 16px rgba(170, 195, 255, 0.45));
+            filter: drop-shadow(0 4px 16px rgba(170, 195, 255, 0.5));
         }}
         .dm-empty-hero {{
             min-height: 44vh;
@@ -203,31 +211,76 @@ st.markdown(
         }}
         .dm-hero-title {{
             font-size: 1.65rem;
-            font-weight: 600;
+            font-weight: 700;
             line-height: 1.4;
             margin-bottom: 0.9rem;
+            color: {hero_text_color} !important;
         }}
+        /* High-contrast white pill buttons with crisp black text for both Day & Night modes */
         .stButton > button {{
-            border-radius: 999px;
-            padding: 0.5rem 1.15rem;
-            border: 1px solid rgba(128, 128, 128, 0.28);
-            font-weight: 500;
+            border-radius: 999px !important;
+            padding: 0.5rem 1.2rem !important;
+            background-color: #ffffff !important;
+            color: #111111 !important;
+            border: 1px solid rgba(17, 17, 17, 0.18) !important;
+            font-weight: 600 !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
             transition: all 0.15s ease;
         }}
+        .stButton > button p, .stButton > button span, .stButton > button div {{
+            color: #111111 !important;
+            font-weight: 600 !important;
+        }}
         .stButton > button:hover {{
-            border-color: rgba(128, 128, 128, 0.55);
+            background-color: #f7f7f7 !important;
+            border-color: #111111 !important;
             transform: translateY(-1px);
         }}
-        div[data-testid="stPopover"] > button {{
+        /* Docked WhatsApp-style action bar right beside "اكتبي رسالتكِ هنا..." */
+        [data-testid="stBottom"] {{
+            background: transparent !important;
+        }}
+        [data-testid="stBottom"] > div {{
+            max-width: 720px;
+            margin: 0 auto;
+            position: relative;
+        }}
+        [data-testid="stChatInput"] textarea {{
+            {chat_pad_side}
+        }}
+        .dm-docked-actions-marker {{
+            display: none;
+        }}
+        div[data-testid="stHorizontalBlock"]:has(.dm-docked-actions-marker) {{
+            position: fixed;
+            bottom: 1.15rem;
+            {dock_side}
+            width: auto !important;
+            z-index: 1002;
+            gap: 0.25rem !important;
+            background: transparent;
+            align-items: center;
+        }}
+        div[data-testid="stHorizontalBlock"]:has(.dm-docked-actions-marker) [data-testid="column"] {{
+            width: auto !important;
+            flex: 0 0 auto !important;
+            min-width: unset !important;
+        }}
+        div[data-testid="stHorizontalBlock"]:has(.dm-docked-actions-marker) div[data-testid="stPopover"] > button {{
             border-radius: 999px !important;
-            padding: 0.35rem 0.7rem !important;
+            padding: 0.25rem 0.52rem !important;
             font-size: 1.1rem !important;
-            min-height: 2.4rem !important;
+            min-height: 2.15rem !important;
+            background-color: #ffffff !important;
+            color: #111111 !important;
+            border: 1px solid rgba(17, 17, 17, 0.16) !important;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08) !important;
         }}
         .dm-media-note {{
             font-size: 0.8rem;
-            opacity: 0.75;
+            opacity: 0.8;
             margin-top: 0.25rem;
+            color: #161a18;
         }}
     </style>
     """,
@@ -589,33 +642,9 @@ if st.session_state.pending_prompt:
     st.rerun()
 
 
-# --- WhatsApp-Style Action Bar (Camera 📷 + Mic 🎙️ + Emoji 😊 + Suggestions 💡) ---
-bar_c1, bar_c2, bar_c3, bar_c4 = st.columns([1, 1, 1, 3])
-
-with bar_c1:
-    with st.popover(t["cam_popover"]):
-        st.caption(t["cam_title"])
-        cam_photo = st.camera_input(t["cam_take"], key="cam_capture") if hasattr(st, "camera_input") else None
-        uploaded_img = st.file_uploader(t["cam_upload"], type=["png", "jpg", "jpeg", "webp"], key="img_uploader")
-
-with bar_c2:
-    with st.popover(t["mic_popover"]):
-        st.caption(t["mic_title"])
-        recorded_audio = st.audio_input(t["mic_record"], key="audio_recorder") if hasattr(st, "audio_input") else None
-        uploaded_audio = st.file_uploader(t["mic_upload"], type=["wav", "mp3", "m4a", "ogg"], key="audio_uploader")
-
-with bar_c3:
-    with st.popover(t["emoji_popover"]):
-        st.caption(t["emoji_title"])
-        e_cols = st.columns(4)
-        quick_emojis = ["😊", "🌿", "✨", "😴", "💧", "❤️", "🙏", "🤔"]
-        for i, em in enumerate(quick_emojis):
-            if e_cols[i % 4].button(em, key=f"em_btn_{i}"):
-                st.session_state.pending_prompt = em
-                st.rerun()
-
-with bar_c4:
-    if has_started_chat:
+if has_started_chat:
+    sugg_c1, sugg_c2, sugg_c3 = st.columns([2, 2, 2])
+    with sugg_c2:
         if st.button(t["suggestions_btn"], key="in_chat_sugg_btn", use_container_width=True):
             st.session_state.show_suggestions = not st.session_state.show_suggestions
             st.rerun()
@@ -628,6 +657,32 @@ if has_started_chat and st.session_state.show_suggestions:
             st.session_state.pending_prompt = s_text
             st.session_state.show_suggestions = False
             st.rerun()
+
+# --- Docked WhatsApp-Style Icons Right Beside "اكتبي رسالتكِ هنا..." (Emoji 😊 + Camera 📷 + Mic 🎙️) ---
+dock_cols = st.columns(3)
+
+with dock_cols[0]:
+    st.markdown('<span class="dm-docked-actions-marker"></span>', unsafe_allow_html=True)
+    with st.popover(t["emoji_popover"]):
+        st.caption(t["emoji_title"])
+        e_cols = st.columns(4)
+        quick_emojis = ["😊", "🌿", "✨", "😴", "💧", "❤️", "🙏", "🤔"]
+        for i, em in enumerate(quick_emojis):
+            if e_cols[i % 4].button(em, key=f"em_btn_{i}"):
+                st.session_state.pending_prompt = em
+                st.rerun()
+
+with dock_cols[1]:
+    with st.popover(t["cam_popover"]):
+        st.caption(t["cam_title"])
+        cam_photo = st.camera_input(t["cam_take"], key="cam_capture") if hasattr(st, "camera_input") else None
+        uploaded_img = st.file_uploader(t["cam_upload"], type=["png", "jpg", "jpeg", "webp"], key="img_uploader")
+
+with dock_cols[2]:
+    with st.popover(t["mic_popover"]):
+        st.caption(t["mic_title"])
+        recorded_audio = st.audio_input(t["mic_record"], key="audio_recorder") if hasattr(st, "audio_input") else None
+        uploaded_audio = st.file_uploader(t["mic_upload"], type=["wav", "mp3", "m4a", "ogg"], key="audio_uploader")
 
 prompt_input = st.chat_input(t["chat_placeholder"])
 
@@ -658,9 +713,3 @@ if prompt_input is not None:
         aud_mime=aud_type,
     )
     st.rerun()
-'''
-
-with open("app.py", "w", encoding="utf-8") as f:
-    f.write(app_code.strip() + "\n")
-
-print("app.py saved successfully.")
